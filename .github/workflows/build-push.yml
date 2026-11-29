@@ -30,9 +30,6 @@ on:
         description: "Newline-separated list of image labels (from docker/metadata-action)"
         required: true
         type: string
-    secrets:
-      GITHUB_TOKEN:
-        required: true
 
 permissions:
   contents: read

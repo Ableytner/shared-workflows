@@ -1,3 +1,1 @@
-# shared workflows
-
-This repo contains shared Github Actions workflows.
+This repository contains Github Actions workflows shared across projects.
