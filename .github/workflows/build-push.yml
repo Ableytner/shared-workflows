@@ -60,3 +60,5 @@ jobs:
           push: ${{ inputs.push }}
           tags: ${{ inputs.tags }}
           labels: ${{ inputs.labels }}
+          cache-from: type=registry,ref=registry-service:5000/${{ env.IMAGE_NAME }}/dokuwiki:cache,registry.insecure=true
+          cache-to: type=registry,ref=registry-service:5000/${{ env.IMAGE_NAME }}/dokuwiki:cache,mode=max,registry.insecure=true
