@@ -39,6 +39,15 @@ on:
         required: false
         type: string
         default: "dev"
+      submodules:
+        description: "Submodule checkout mode: 'recursive' or empty (default)"
+        required: false
+        type: string
+        default: ""
+    secrets:
+      checkout_token:
+        description: "Token for checkout (needed for private submodules)"
+        required: false
 
 permissions:
   contents: read
@@ -49,6 +58,9 @@ jobs:
     runs-on: [self-hosted, linux]
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: ${{ inputs.submodules }}
+          token: ${{ secrets.checkout_token }}
       - name: Compute buildx cache name
         run: echo "CACHE_NAME=$(echo "${{ github.repository }}/${{ inputs.cachesuffix }}" | tr '[:upper:]' '[:lower:]')" >> ${GITHUB_ENV}
       - name: Set up QEMU
