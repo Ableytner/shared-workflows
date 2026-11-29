@@ -1,5 +1,9 @@
 name: Build and push image
 
+defaults:
+  run:
+    shell: bash
+
 on:
   workflow_call:
     inputs:
@@ -31,7 +35,7 @@ on:
         required: true
         type: string
       cachename:
-        description: "Buildx cache image name, e.g. 'ableytner/ablapi-web/dev'"
+        description: "Cache name suffix appended to the lowercased caller repo, e.g. 'dev' or 'dev-sqltool'"
         required: true
         type: string
 
@@ -44,6 +48,8 @@ jobs:
     runs-on: [self-hosted, linux]
     steps:
       - uses: actions/checkout@v7
+      - name: Compute buildx cache name
+        run: echo "CACHE_NAME=$(echo "${{ github.repository }}/${{ inputs.cachename }}" | tr '[:upper:]' '[:lower:]')" >> ${GITHUB_ENV}
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
       - name: Set up Docker Buildx
@@ -64,5 +70,5 @@ jobs:
           push: ${{ inputs.push }}
           tags: ${{ inputs.tags }}
           labels: ${{ inputs.labels }}
-          cache-from: type=registry,ref=registry-service:5000/${{ inputs.cachename }}:cache,registry.insecure=true
-          cache-to: type=registry,ref=registry-service:5000/${{ inputs.cachename }}:cache,mode=max,registry.insecure=true
+          cache-from: type=registry,ref=registry-service:5000/${{ env.CACHE_NAME }}:cache,registry.insecure=true
+          cache-to: type=registry,ref=registry-service:5000/${{ env.CACHE_NAME }}:cache,mode=max,registry.insecure=true
