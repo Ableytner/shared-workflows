@@ -1,0 +1,33 @@
+name: Delete untagged docker images
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: "GHCR package name to clean (empty = derive from the caller repo name)"
+        required: false
+        type: string
+        default: ""
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  packages: write
+
+jobs:
+  delete-untagged:
+    runs-on: [self-hosted, linux]
+    steps:
+    - name: Resolve package name
+      run: |
+        PACKAGE_NAME="${{ inputs.package }}"
+        if [ -z "$PACKAGE_NAME" ]; then
+          PACKAGE_NAME="$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]' | cut -d "/" -f2)"
+        fi
+        echo "PACKAGE_NAME=$PACKAGE_NAME" >> ${GITHUB_ENV}
+    - uses: dataaxiom/ghcr-cleanup-action@v1.2.2
+      with:
+        package: ${{ env.PACKAGE_NAME }}
+        delete-untagged: true
